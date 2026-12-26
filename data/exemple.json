@@ -1,0 +1,325 @@
+{
+  "periodes": [
+    "Septembre",
+    "Octobre",
+    "Novembre",
+    "Décembre"
+  ],
+  "silos": [
+    {
+      "id": "Nord",
+      "ouverture": 2600,
+      "capacite": 130,
+      "stockage": 55,
+      "surcout": 0
+    },
+    {
+      "id": "Centre",
+      "ouverture": 2100,
+      "capacite": 135,
+      "stockage": 40,
+      "surcout": 3
+    },
+    {
+      "id": "Sud",
+      "ouverture": 1800,
+      "capacite": 115,
+      "stockage": 48,
+      "surcout": 6
+    }
+  ],
+  "produits": [
+    {
+      "id": "Farine",
+      "fabrication": 62,
+      "lancement": 430,
+      "stockage": 1.8
+    },
+    {
+      "id": "Semoule",
+      "fabrication": 71,
+      "lancement": 380,
+      "stockage": 2.1
+    }
+  ],
+  "clients": [
+    "Bizerte",
+    "Tunis",
+    "Sousse"
+  ],
+  "liaisons": [
+    {
+      "id": "Nord-Bizerte-principal",
+      "silo": "Nord",
+      "client": "Bizerte",
+      "cout": 8,
+      "capacite": 46
+    },
+    {
+      "id": "Nord-Bizerte-renfort",
+      "silo": "Nord",
+      "client": "Bizerte",
+      "cout": 14,
+      "capacite": 46
+    },
+    {
+      "id": "Nord-Tunis-principal",
+      "silo": "Nord",
+      "client": "Tunis",
+      "cout": 7,
+      "capacite": 46
+    },
+    {
+      "id": "Nord-Tunis-renfort",
+      "silo": "Nord",
+      "client": "Tunis",
+      "cout": 13,
+      "capacite": 46
+    },
+    {
+      "id": "Nord-Sousse-principal",
+      "silo": "Nord",
+      "client": "Sousse",
+      "cout": 18,
+      "capacite": 46
+    },
+    {
+      "id": "Nord-Sousse-renfort",
+      "silo": "Nord",
+      "client": "Sousse",
+      "cout": 24,
+      "capacite": 46
+    },
+    {
+      "id": "Centre-Bizerte-principal",
+      "silo": "Centre",
+      "client": "Bizerte",
+      "cout": 15,
+      "capacite": 46
+    },
+    {
+      "id": "Centre-Bizerte-renfort",
+      "silo": "Centre",
+      "client": "Bizerte",
+      "cout": 21,
+      "capacite": 46
+    },
+    {
+      "id": "Centre-Tunis-principal",
+      "silo": "Centre",
+      "client": "Tunis",
+      "cout": 9,
+      "capacite": 46
+    },
+    {
+      "id": "Centre-Tunis-renfort",
+      "silo": "Centre",
+      "client": "Tunis",
+      "cout": 15,
+      "capacite": 46
+    },
+    {
+      "id": "Centre-Sousse-principal",
+      "silo": "Centre",
+      "client": "Sousse",
+      "cout": 7,
+      "capacite": 46
+    },
+    {
+      "id": "Centre-Sousse-renfort",
+      "silo": "Centre",
+      "client": "Sousse",
+      "cout": 13,
+      "capacite": 46
+    },
+    {
+      "id": "Sud-Bizerte-principal",
+      "silo": "Sud",
+      "client": "Bizerte",
+      "cout": 24,
+      "capacite": 46
+    },
+    {
+      "id": "Sud-Bizerte-renfort",
+      "silo": "Sud",
+      "client": "Bizerte",
+      "cout": 30,
+      "capacite": 46
+    },
+    {
+      "id": "Sud-Tunis-principal",
+      "silo": "Sud",
+      "client": "Tunis",
+      "cout": 15,
+      "capacite": 46
+    },
+    {
+      "id": "Sud-Tunis-renfort",
+      "silo": "Sud",
+      "client": "Tunis",
+      "cout": 21,
+      "capacite": 46
+    },
+    {
+      "id": "Sud-Sousse-principal",
+      "silo": "Sud",
+      "client": "Sousse",
+      "cout": 8,
+      "capacite": 46
+    },
+    {
+      "id": "Sud-Sousse-renfort",
+      "silo": "Sud",
+      "client": "Sousse",
+      "cout": 14,
+      "capacite": 46
+    }
+  ],
+  "demandes": [
+    {
+      "client": "Bizerte",
+      "produit": "Farine",
+      "periode": "Septembre",
+      "tonnes": 30
+    },
+    {
+      "client": "Bizerte",
+      "produit": "Farine",
+      "periode": "Octobre",
+      "tonnes": 38
+    },
+    {
+      "client": "Bizerte",
+      "produit": "Farine",
+      "periode": "Novembre",
+      "tonnes": 32
+    },
+    {
+      "client": "Bizerte",
+      "produit": "Farine",
+      "periode": "Décembre",
+      "tonnes": 40
+    },
+    {
+      "client": "Bizerte",
+      "produit": "Semoule",
+      "periode": "Septembre",
+      "tonnes": 15
+    },
+    {
+      "client": "Bizerte",
+      "produit": "Semoule",
+      "periode": "Octobre",
+      "tonnes": 18
+    },
+    {
+      "client": "Bizerte",
+      "produit": "Semoule",
+      "periode": "Novembre",
+      "tonnes": 21
+    },
+    {
+      "client": "Bizerte",
+      "produit": "Semoule",
+      "periode": "Décembre",
+      "tonnes": 22
+    },
+    {
+      "client": "Tunis",
+      "produit": "Farine",
+      "periode": "Septembre",
+      "tonnes": 39
+    },
+    {
+      "client": "Tunis",
+      "produit": "Farine",
+      "periode": "Octobre",
+      "tonnes": 43
+    },
+    {
+      "client": "Tunis",
+      "produit": "Farine",
+      "periode": "Novembre",
+      "tonnes": 41
+    },
+    {
+      "client": "Tunis",
+      "produit": "Farine",
+      "periode": "Décembre",
+      "tonnes": 48
+    },
+    {
+      "client": "Tunis",
+      "produit": "Semoule",
+      "periode": "Septembre",
+      "tonnes": 21
+    },
+    {
+      "client": "Tunis",
+      "produit": "Semoule",
+      "periode": "Octobre",
+      "tonnes": 22
+    },
+    {
+      "client": "Tunis",
+      "produit": "Semoule",
+      "periode": "Novembre",
+      "tonnes": 24
+    },
+    {
+      "client": "Tunis",
+      "produit": "Semoule",
+      "periode": "Décembre",
+      "tonnes": 25
+    },
+    {
+      "client": "Sousse",
+      "produit": "Farine",
+      "periode": "Septembre",
+      "tonnes": 24
+    },
+    {
+      "client": "Sousse",
+      "produit": "Farine",
+      "periode": "Octobre",
+      "tonnes": 29
+    },
+    {
+      "client": "Sousse",
+      "produit": "Farine",
+      "periode": "Novembre",
+      "tonnes": 26
+    },
+    {
+      "client": "Sousse",
+      "produit": "Farine",
+      "periode": "Décembre",
+      "tonnes": 33
+    },
+    {
+      "client": "Sousse",
+      "produit": "Semoule",
+      "periode": "Septembre",
+      "tonnes": 17
+    },
+    {
+      "client": "Sousse",
+      "produit": "Semoule",
+      "periode": "Octobre",
+      "tonnes": 20
+    },
+    {
+      "client": "Sousse",
+      "produit": "Semoule",
+      "periode": "Novembre",
+      "tonnes": 19
+    },
+    {
+      "client": "Sousse",
+      "produit": "Semoule",
+      "periode": "Décembre",
+      "tonnes": 23
+    }
+  ],
+  "budget": 4950
+}
