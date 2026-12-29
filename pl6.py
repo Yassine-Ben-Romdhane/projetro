@@ -56,7 +56,7 @@ class Networkproblem(QWidget):
             #get the input from the input widget
             src=self.src_entry.text()
             dest=self.dest_entry.text()
-            if src  not in routers and dest  not in routers :
+            if src not in routers or dest not in routers:
                raise ValueError("Please enter the proper routers in the routers list ")
             result_text=self.run_network_solver(src,dest)
             self.show_result_popup(result_text)
@@ -97,6 +97,7 @@ class Networkproblem(QWidget):
           total_time = sum(edges[e] for e in solution_edges)
           result_text=f"The shortest path from {src} to {dest} is: {solution_edges} with total travel time: {total_time}"
           return result_text
+        return f"No path from {src} to {dest}."
     def show_result_popup(self, result_text):
         msg = QMessageBox()
         msg.setWindowTitle("Network problem result")

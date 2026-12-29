@@ -1,6 +1,6 @@
 # Chaîne céréalière · TP de recherche opérationnelle
 
-Application Python et Streamlit. Trois solveurs Gurobi partagent un jeu JSON et les décisions des étapes précédentes.
+Application Python et Streamlit d’aide à la décision. Quatre modèles Gurobi partagent un même jeu de données et se transmettent leurs décisions. Un modèle conjoint prend ensuite toutes les décisions ensemble et mesure ce que coûte la résolution étape par étape.
 
 ## Exécuter
 
@@ -11,28 +11,51 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-Les dépendances sont indiquées dans requirements.txt. Gurobi fournit une licence limitée avec le paquet pip. Le jeu inclus tient dans ses limites. Voir [l’installation de Gurobi](https://support.gurobi.com/hc/en-us/articles/360044290292-How-do-I-install-Gurobi-for-Python) pour les autres environnements.
+Gurobi fournit avec le paquet pip une licence limitée à 2 000 variables et 2 000 contraintes. Les deux jeux fournis tiennent dans ces limites. Voir [l’installation de Gurobi](https://support.gurobi.com/hc/en-us/articles/360044290292-How-do-I-install-Gurobi-for-Python) pour une licence académique complète. Le fond de carte est téléchargé : la carte demande une connexion Internet, le reste fonctionne hors ligne.
 
-Dans l’interface, cliquer sur **Calculer et comparer**. Les scénarios de référence, demande +20 %, fermeture du premier silo et transport +30 % sont évalués ensemble. Les contrôles ajoutent une variante personnalisée. Le tableau affiche tout échec par étape. L’export JSON contient les entrées, paramètres, résultats et échecs. L’export CSV contient les expéditions du scénario affiché.
+Dans l’interface, cliquer sur **Calculer et comparer**. Six scénarios de référence sont résolus, plus un scénario personnalisé dès qu’un curseur est déplacé.
+
+## Vérifier
+
+```sh
+python -m pip install pytest
+python -m pytest -q
+```
+
+Les tests recalculent sans Gurobi chaque contrainte et chaque coût à partir des tableaux affichés, comparent le modèle conjoint à l’énumération des 27 affectations du jeu d’exemple, et parcourent l’interface.
 
 ## Données
 
-Le fichier [data/exemple.json](data/exemple.json) est synthétique. Il sert de modèle d’import. Les coûts sont en TND, les capacités et les quantités en tonnes. L’ordre de la liste des périodes définit la chronologie. Il faut une demande par combinaison client-produit-période, y compris pour les zéros. Une liaison identifie une option de transport du silo au client, avec une capacité réutilisable à chaque période. Les stocks de départ et de fin valent zéro.
+| Fichier | Contenu |
+|---|---|
+| [data/exemple.json](data/exemple.json) | 3 silos, 3 clients, 2 produits, 5 blés, 4 périodes, 18 liaisons |
+| [data/tunisie-etendu.xlsx](data/tunisie-etendu.xlsx) | 5 silos, 8 clients, 2 produits, 5 blés, 6 périodes, 80 liaisons |
+
+Les deux jeux sont synthétiques. L’import accepte le JSON et Excel : le classeur a une feuille par liste du JSON (`periodes`, `silos`, `produits`, `bles`, `clients`, `liaisons`, `demandes`) et une feuille `parametres` avec la colonne `budget`. Les deux boutons « Modèle » de l’interface téléchargent un fichier prêt à modifier.
+
+Les coûts sont en TND, les quantités en tonnes, les coordonnées en degrés. L’ordre des périodes définit la chronologie. Il faut une demande par combinaison client-produit-période, y compris pour les zéros. Les stocks de départ et de fin valent zéro.
 
 ## Modèles
 
-1. **Localisation (PLNE)**. Ouvertures et affectations binaires sous budget et capacités. Objectif composé du coût d’ouverture et d’une approximation du transport au tarif le moins cher par paire admissible. L’ouverture retenue et les affectations alimentent la production.
-2. **Production (PLM)**. Quantités et stocks continus, lancements binaires. Demandes agrégées par silo, produit et période. Capacités partagées, coût fixe de lancement et bilan de stock. La production et les stocks déterminent les quantités libérées à transmettre.
-3. **Distribution (PL)**. Flux continus sur les liaisons des silos assignés. Capacités par liaison et période, livraisons égales aux demandes et expéditions bornées par les quantités libérées. Le coût total affiché additionne ouverture, production et transport réel. L’estimation de l’étape 1 n’y est pas comptée.
+1. **Localisation (PLNE)**. Ouverture des silos et affectation de chaque client, sous budget et capacités. Transmet les silos ouverts et les affectations.
+2. **Production (PLM)**. Quantités et stocks continus, lancements binaires à coût fixe. Transmet les tonnes à fabriquer par silo, produit et période.
+3. **Mélange (PL)**. Achat et assemblage des blés pour respecter protéines, humidité et vitrosité, sous disponibilité de chaque lot.
+4. **Distribution (PL)**. Flux sur les liaisons des silos affectés, sous capacité par liaison et par période.
 
-Chaque solveur minimise sa fonction objectif avec les décisions déjà fixées. Un résultat optimal par étape ne garantit pas un optimum global. Le programme arrête la chaîne si une étape ne renvoie pas le statut optimal.
+**Modèle conjoint (PLM)**. Les mêmes blocs de contraintes réunis dans un seul modèle. Son optimum est global. La chaîne peut coûter plus cher, ou échouer là où une solution existe : elle affecte les clients avant de connaître les stocks, donc elle exige que chaque silo couvre seul la demande de chaque période. Le modèle conjoint lève cette réserve et anticipe les pointes.
 
-Les exercices PyQt5 d’origine restent accessibles séparément via LinearProg.py en installant PyQt5, numpy, pandas et openpyxl. L’application céréalière utilise app.py.
+Quand un scénario est infaisable, l’application affiche le plus petit groupe de contraintes incompatibles (IIS de Gurobi).
 
-## Rapports
+## Fichiers
 
-- [Compte rendu technique](docs/rapport-professeur-roproject.pdf)
-- [Guide et audit du projet](docs/guide-audit-roproject.pdf)
+- `grain_data.py` : lecture JSON ou Excel et validation
+- `grain_models.py` : blocs de contraintes, chaîne, modèle conjoint, scénarios
+- `app.py` : interface
+- `test_grain.py` : contrôles
+
+Les PDF de `docs/` décrivent la première version. Leurs chiffres ne sont plus à jour.
+
+Les exercices PyQt5 d’origine restent accessibles séparément via `LinearProg.py` en installant PyQt5, numpy, pandas et openpyxl.
 
 ## Provenance
 

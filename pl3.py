@@ -98,18 +98,17 @@ class PL3_Ui(QtWidgets.QWidget):
             result = []
             for i in range(7):
                 result.append(aux[(i + 2) % 7])
-            with open("Resolutions/PL3.txt", "w") as f:
-                sys.stdout = f
+            with open("Resolutions/PL3.txt", "w", encoding="utf-8") as f:
                 sheet = {}
-                print("plannification des congés ")
+                print("plannification des congés ", file=f)
                 for i in range(7):
-                    print(jour[i] + "  :" + str(result[i]))
+                    print(jour[i] + "  :" + str(result[i]), file=f)
                     sheet.update({jour[i]: [result[i]]})
                 df = pd.DataFrame(sheet)
                 df.to_excel("Resolution_excel/pl3.xlsx", index=False)
 
                 # ===================RESOLUTION
-                print("le nombre totale optimale des employés est ", int(PL3.objVal))
+                print("le nombre totale optimale des employés est ", int(PL3.objVal), file=f)
                 # ===================DISPLAY RESULTS
                 result_text = "Plannification des congés :\n"
                 for i in range(7):

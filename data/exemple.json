@@ -11,21 +11,27 @@
       "ouverture": 2600,
       "capacite": 130,
       "stockage": 55,
-      "surcout": 0
+      "surcout": 0,
+      "lat": 36.726,
+      "lon": 9.182
     },
     {
       "id": "Centre",
       "ouverture": 2100,
       "capacite": 135,
       "stockage": 40,
-      "surcout": 3
+      "surcout": 3,
+      "lat": 35.678,
+      "lon": 10.096
     },
     {
       "id": "Sud",
       "ouverture": 1800,
       "capacite": 115,
       "stockage": 48,
-      "surcout": 6
+      "surcout": 6,
+      "lat": 34.74,
+      "lon": 10.76
     }
   ],
   "produits": [
@@ -33,19 +39,86 @@
       "id": "Farine",
       "fabrication": 62,
       "lancement": 430,
-      "stockage": 1.8
+      "stockage": 1.8,
+      "rendement": 0.78,
+      "proteines_min": 11.5,
+      "humidite_max": 13.0,
+      "vitrosite_min": 0
     },
     {
       "id": "Semoule",
       "fabrication": 71,
       "lancement": 380,
-      "stockage": 2.1
+      "stockage": 2.1,
+      "rendement": 0.7,
+      "proteines_min": 13.0,
+      "humidite_max": 12.0,
+      "vitrosite_min": 70
+    }
+  ],
+  "bles": [
+    {
+      "id": "Tendre déclassé",
+      "origine": "Local",
+      "prix": 88,
+      "proteines": 9.4,
+      "humidite": 14.2,
+      "vitrosite": 15,
+      "disponibilite": 60
+    },
+    {
+      "id": "Tendre local",
+      "origine": "Local",
+      "prix": 104,
+      "proteines": 11.2,
+      "humidite": 12.5,
+      "vitrosite": 25,
+      "disponibilite": 90
+    },
+    {
+      "id": "Tendre importé",
+      "origine": "Import",
+      "prix": 118,
+      "proteines": 13.0,
+      "humidite": 11.8,
+      "vitrosite": 35,
+      "disponibilite": 160
+    },
+    {
+      "id": "Dur local",
+      "origine": "Local",
+      "prix": 138,
+      "proteines": 13.6,
+      "humidite": 10.5,
+      "vitrosite": 82,
+      "disponibilite": 45
+    },
+    {
+      "id": "Dur importé",
+      "origine": "Import",
+      "prix": 152,
+      "proteines": 14.8,
+      "humidite": 11.0,
+      "vitrosite": 88,
+      "disponibilite": 90
     }
   ],
   "clients": [
-    "Bizerte",
-    "Tunis",
-    "Sousse"
+    {
+      "id": "Bizerte",
+      "lat": 37.274,
+      "lon": 9.874
+    },
+    {
+      "id": "Tunis",
+      "lat": 36.806,
+      "lon": 10.181
+    },
+    {
+      "id": "Sousse",
+      "lat": 35.825,
+      "lon": 10.637
+    }
   ],
   "liaisons": [
     {

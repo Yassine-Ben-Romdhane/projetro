@@ -1,8 +1,11 @@
 """Validation et chargement des données de la chaîne céréalière."""
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
+from io import BytesIO
 import json
 import math
 from pathlib import Path
+
+import pandas as pd
 
 
 @dataclass(frozen=True)
@@ -12,6 +15,8 @@ class Silo:
     capacite: float
     stockage: float
     surcout: float
+    lat: float
+    lon: float
 
 
 @dataclass(frozen=True)
@@ -20,6 +25,21 @@ class Produit:
     fabrication: float
     lancement: float
     stockage: float
+    rendement: float
+    proteines_min: float
+    humidite_max: float
+    vitrosite_min: float
+
+
+@dataclass(frozen=True)
+class Ble:
+    id: str
+    origine: str
+    prix: float
+    proteines: float
+    humidite: float
+    vitrosite: float
+    disponibilite: float
 
 
 @dataclass(frozen=True)
@@ -36,7 +56,8 @@ class Donnees:
     periodes: tuple
     silos: dict
     produits: dict
-    clients: tuple
+    bles: dict
+    clients: dict
     liaisons: dict
     demandes: dict
     budget: float
@@ -57,6 +78,15 @@ def nombre(valeur, champ):
     return float(valeur)
 
 
+def position(ligne, cle):
+    """Latitude et longitude en degrés, seules grandeurs autorisées à être négatives."""
+    for champ, borne in (("lat", 90), ("lon", 180)):
+        valeur = ligne[champ]
+        if type(valeur) not in (int, float) or not abs(valeur) <= borne:
+            raise ValueError(f"{cle}.{champ} doit être compris entre -{borne} et {borne}.")
+    return float(ligne["lat"]), float(ligne["lon"])
+
+
 def liste(objet, champ):
     valeur = objet[champ]
     if not isinstance(valeur, list) or not valeur:
@@ -71,25 +101,72 @@ def uniques(valeurs, champ):
     return valeurs
 
 
+def depuis_excel(contenu):
+    """Un classeur a une feuille par liste du JSON, plus « parametres » (colonne budget)."""
+    try:
+        feuilles = pd.read_excel(BytesIO(contenu), sheet_name=None)
+    except Exception as erreur:  # openpyxl lève des types variés sur un fichier abîmé
+        raise ValueError(f"Classeur Excel illisible ({erreur}).") from erreur
+    doc = {nom: feuille.to_dict("records") for nom, feuille in feuilles.items()}
+    doc["periodes"] = [ligne["id"] for ligne in doc["periodes"]]
+    doc["budget"] = doc.pop("parametres")[0]["budget"]
+    return doc
+
+
+def vers_excel(contenu):
+    """Convertit un jeu JSON en classeur importable par depuis_excel."""
+    doc = json.loads(contenu)
+    doc["periodes"] = [{"id": p} for p in doc["periodes"]]
+    doc["parametres"] = [{"budget": doc.pop("budget")}]
+    sortie = BytesIO()
+    with pd.ExcelWriter(sortie) as classeur:
+        for nom, lignes in doc.items():
+            pd.DataFrame(lignes).to_excel(classeur, sheet_name=nom, index=False)
+    return sortie.getvalue()
+
+
+def lire(contenu):
+    """Document brut, depuis un classeur .xlsx (archive zip) ou un texte JSON."""
+    return depuis_excel(contenu) if contenu[:2] == b"PK" else json.loads(contenu)
+
+
 def charger(contenu):
     try:
-        doc = json.loads(contenu)
+        doc = lire(contenu)
         periodes = uniques((identifiant(v, "période") for v in liste(doc, "periodes")), "periodes")
-        clients = uniques((identifiant(v, "client") for v in liste(doc, "clients")), "clients")
+        clients = {}
+        for ligne in liste(doc, "clients"):
+            cle = identifiant(ligne["id"], "client")
+            if cle in clients:
+                raise ValueError(f"Client en double ({cle}).")
+            clients[cle] = position(ligne, cle)
         silos = {}
         for ligne in liste(doc, "silos"):
             cle = identifiant(ligne["id"], "silo")
             if cle in silos:
                 raise ValueError(f"Silo en double ({cle}).")
             silos[cle] = Silo(cle, *(nombre(ligne[k], f"{cle}.{k}") for k in
-                                     ("ouverture", "capacite", "stockage", "surcout")))
+                                     ("ouverture", "capacite", "stockage", "surcout")),
+                              *position(ligne, cle))
         produits = {}
         for ligne in liste(doc, "produits"):
             cle = identifiant(ligne["id"], "produit")
             if cle in produits:
                 raise ValueError(f"Produit en double ({cle}).")
             produits[cle] = Produit(cle, *(nombre(ligne[k], f"{cle}.{k}") for k in
-                                           ("fabrication", "lancement", "stockage")))
+                                           ("fabrication", "lancement", "stockage", "rendement",
+                                            "proteines_min", "humidite_max", "vitrosite_min")))
+            if not 0 < produits[cle].rendement <= 1:
+                raise ValueError(f"{cle}.rendement doit être compris entre 0 (exclu) et 1.")
+        bles = {}
+        for ligne in liste(doc, "bles"):
+            cle = identifiant(ligne["id"], "blé")
+            if cle in bles:
+                raise ValueError(f"Blé en double ({cle}).")
+            if ligne["origine"] not in ("Local", "Import"):
+                raise ValueError(f"{cle}.origine doit valoir Local ou Import.")
+            bles[cle] = Ble(cle, ligne["origine"], *(nombre(ligne[f.name], f"{cle}.{f.name}")
+                                                     for f in fields(Ble)[2:]))
         liaisons = {}
         for ligne in liste(doc, "liaisons"):
             cle = identifiant(ligne["id"], "liaison")
@@ -111,9 +188,11 @@ def charger(contenu):
         if manquantes:
             exemple = min(manquantes)
             raise ValueError(f"{len(manquantes)} demande(s) manquante(s), dont {exemple}. Utiliser 0 si nécessaire.")
-        return Donnees(periodes, silos, produits, clients, liaisons, demandes, nombre(doc["budget"], "budget"))
-    except (KeyError, TypeError, OverflowError) as erreur:
-        raise ValueError(f"Structure JSON invalide ou champ manquant ({erreur}).") from erreur
+        return Donnees(periodes, silos, produits, bles, clients, liaisons, demandes, nombre(doc["budget"], "budget"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as erreur:
+        raise ValueError(f"Fichier JSON illisible ({erreur}).") from erreur
+    except (KeyError, IndexError, TypeError, OverflowError) as erreur:
+        raise ValueError(f"Structure du jeu invalide ou champ manquant ({erreur}).") from erreur
 
 
 EXEMPLE = Path(__file__).parent / "data" / "exemple.json"
